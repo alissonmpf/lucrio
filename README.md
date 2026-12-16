@@ -45,15 +45,16 @@ Requires Node 26 or newer and [pnpm](https://pnpm.io).
 ```bash
 cd backend
 pnpm install
-pnpm start          # API on http://localhost:4000
+pnpm start          # API on http://localhost:4000/api
 
 cd ../frontend
 pnpm install
-pnpm dev            # app on http://localhost:5173
+pnpm dev            # app on http://localhost:5173, /api proxied to the API
 ```
 
-No configuration is needed for a local run. To change ports or origins, copy `.env.example` to `.env`
-in either folder. Without `JWT_SECRET` the API generates one at startup, so sessions end on restart.
+No configuration is needed for a local run. To change the port or fix the token secret, copy
+`backend/.env.example` to `backend/.env`. Without `JWT_SECRET` the API generates one at startup, so
+sessions end on restart.
 
 The sign-in screen lists one demo account per profile:
 
@@ -87,7 +88,8 @@ Four assert-based scripts in `backend/tools/`:
 
 ```
 backend/
-  server.js         routes, JWT auth, permission checks, error handling
+  server.js         routes under /api, JWT auth, permission checks, error handling
+  worker.mjs        Cloudflare Workers entry for the same app
   core/
     calculation.js  pure margin calculation for one invoice
     profitability.js  visibility, lists, detail, totals
@@ -101,9 +103,10 @@ frontend/
   src/components/   Layout, Modal (native <dialog>), MultiSelect, MoneyInput, Kpis, ThemeToggle
   src/lib/          API client, session, formatting, translation
 i18n/pt-BR.json     Portuguese for every English text, shared by both sides
+wrangler.jsonc      Worker config: static client plus the API on /api/*
 ```
 
-The backend depends on Express, cors and jsonwebtoken. The frontend uses React, React Router
+The backend depends on Express and jsonwebtoken. The frontend uses React, React Router
 and Vite, with no UI kit: native `<dialog>` and date inputs, CSS modules and a small set of design
 tokens.
 
@@ -113,10 +116,26 @@ single blue action color (`#0052ff`), green and red only for margin direction, p
 tabular figures for amounts. On a desktop screen the page itself stays put and only the data table
 scrolls. Every color that changes with the theme is a CSS variable in `frontend/src/styles.css`.
 
+## Deploy to Cloudflare
+
+One Worker serves the built client as static files and runs the Express API on `/api/*`, so both
+share an origin and need no CORS. In the Cloudflare dashboard, import the repository as a Worker
+and use:
+
+| Setting | Value |
+|---|---|
+| Build command | `cd backend && pnpm install && cd ../frontend && pnpm install && pnpm build` |
+| Deploy command | `npx wrangler deploy` |
+| Secret | `JWT_SECRET`, a long random string |
+
+Without the secret, each Worker instance signs tokens with its own random key and sessions drop
+between requests.
+
 ## Known limits
 
-- Data lives in memory and resets when the API restarts. `repo/` is the only layer that would change
-  for a database.
+- Data lives in memory and resets when the API restarts. On Cloudflare each Worker instance holds
+  its own copy, so an edit shows only on the instance that made it and is gone when that instance
+  is recycled. `repo/` is the only layer that would change for a database.
 - The xlsx reader expects the first sheet to be `sheet1.xml`, which holds for files saved by Excel,
   LibreOffice and Google Sheets.
 - Sign-in picks a demo user; there are no passwords.

@@ -1,7 +1,7 @@
 // The one place that talks to the API: base URL, token, language, errors and downloads.
 import { lang, t } from "./i18n";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+const BASE_URL = "/api";
 const TOKEN_KEY = "lucrio.token";
 
 export const token = {

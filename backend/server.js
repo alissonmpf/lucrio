@@ -1,5 +1,4 @@
 const express = require("express");
-const cors = require("cors");
 const jwt = require("jsonwebtoken");
 
 const config = require("./config");
@@ -12,14 +11,15 @@ const UserError = require("./core/userError");
 const i18n = require("./lib/i18n");
 const { DEDUCTIONS, ADJUSTMENTS } = require("./core/calculation");
 
-const app = express();
-app.use(cors({ origin: config.corsOrigins, exposedHeaders: ["Content-Disposition"] }));
+// Every route lives under /api, so the client and the API share one origin: Vite
+// proxies /api in development and the Worker serves both in production.
+const api = express.Router();
 
 // The spreadsheet upload arrives as base64 in JSON; every other route stays small.
 const smallJson = express.json({ limit: "100kb" });
 const uploadJson = express.json({ limit: "15mb" });
-app.use((req, res, next) => (req.path === "/costs/import" ? uploadJson : smallJson)(req, res, next));
-app.use((req, res, next) => {
+api.use((req, res, next) => (req.path === "/costs/import" ? uploadJson : smallJson)(req, res, next));
+api.use((req, res, next) => {
   req.t = i18n.forRequest(req);
   next();
 });
@@ -71,16 +71,16 @@ const requireAdjust = (req, res, next) =>
 const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, channel: u.channel, canAdjust: profitability.canAdjust(u) });
 
 // Demo mode: the sign-in screen lists the fictitious accounts, one per profile.
-app.get("/auth/demo-users", (req, res) => res.json(users.all().map(publicUser)));
+api.get("/auth/demo-users", (req, res) => res.json(users.all().map(publicUser)));
 
-app.post("/auth/login", (req, res) => {
+api.post("/auth/login", (req, res) => {
   const user = users.byId(req.body.userId);
   if (!user) return res.status(400).json({ error: req.t("unknown user") });
   const token = jwt.sign({ sub: user.id }, config.jwtSecret, { expiresIn: "8h" });
   res.json({ token, user: publicUser(user) });
 });
 
-app.get("/auth/me", authenticate, (req, res) => res.json(publicUser(req.user)));
+api.get("/auth/me", authenticate, (req, res) => res.json(publicUser(req.user)));
 
 // Validation
 
@@ -103,7 +103,7 @@ const translatedDetail = (invoice, t) => ({
 
 // Invoices
 
-app.post(
+api.post(
   "/invoices",
   authenticate,
   handle((req) => {
@@ -119,7 +119,7 @@ app.post(
   })
 );
 
-app.get(
+api.get(
   "/invoices/:id",
   authenticate,
   handle((req) => {
@@ -129,7 +129,7 @@ app.get(
   })
 );
 
-app.post(
+api.post(
   "/invoices/:id/adjustments",
   authenticate,
   requireAdjust,
@@ -150,7 +150,7 @@ app.post(
 
 // Reports
 
-app.get("/reports/options", authenticate, (req, res) =>
+api.get("/reports/options", authenticate, (req, res) =>
   res.json({
     styles: [
       { value: "grouped", label: req.t("Grouped"), description: req.t("one line per group") },
@@ -161,9 +161,9 @@ app.get("/reports/options", authenticate, (req, res) =>
   })
 );
 
-app.post("/reports/filters", authenticate, handle((req) => reports.options(period(req.body), req.user, req.t)));
+api.post("/reports/filters", authenticate, handle((req) => reports.options(period(req.body), req.user, req.t)));
 
-app.post(
+api.post(
   "/reports/preview",
   authenticate,
   handle((req) => {
@@ -173,7 +173,7 @@ app.post(
   })
 );
 
-app.post(
+api.post(
   "/reports/xlsx",
   authenticate,
   handle((req, res) => {
@@ -203,6 +203,12 @@ costs.post(
     return costService.importSpreadsheet({ content: buffer, file: String(file || "").slice(0, 120), start, confirmed: Boolean(confirmed), user: req.user, t: req.t });
   })
 );
-app.use("/costs", costs);
+api.use("/costs", costs);
 
-app.listen(config.port, () => console.log(`API listening on http://localhost:${config.port}`));
+const app = express().use("/api", api);
+
+if (require.main === module) {
+  app.listen(config.port, () => console.log(`API listening on http://localhost:${config.port}/api`));
+}
+
+module.exports = app;

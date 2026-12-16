@@ -7,3 +7,4 @@ dist/
 .playwright-cli/
 .DS_Store
 Thumbs.db
+.wrangler/

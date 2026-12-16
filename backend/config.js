@@ -1,13 +1,6 @@
-// Settings that change between environments. The .env path is resolved from this
-// file, so `node tools/x.js` works from any folder.
-const path = require("path");
+// Settings that change between environments. Locally they come from .env (loaded by
+// `node --env-file-if-exists`); on Cloudflare, from the Worker's variables and secrets.
 const crypto = require("crypto");
-// .env is optional: without it the defaults below apply.
-try {
-  process.loadEnvFile(path.join(__dirname, ".env"));
-} catch (error) {
-  if (error.code !== "ENOENT") throw error;
-}
 
 let jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret) {
@@ -18,5 +11,4 @@ if (!jwtSecret) {
 module.exports = {
   port: Number(process.env.PORT) || 4000,
   jwtSecret,
-  corsOrigins: (process.env.CORS_ORIGIN || "http://localhost:5173").split(",").map((o) => o.trim()),
 };
