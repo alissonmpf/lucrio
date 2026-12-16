@@ -7,6 +7,10 @@ adjustments, maintain unit costs by effective period and export reports to Excel
 This is a portfolio project. Every customer, product, person and number is generated at startup
 from a fixed seed; none of it is real.
 
+**Live demo: [lucrio.gen-red.workers.dev](https://lucrio.gen-red.workers.dev).** Pick any of the four
+demo accounts on the sign-in screen; there are no passwords. Use Ana Torres to try adjustments and
+unit costs. Edits stay in memory and disappear when the Worker restarts.
+
 ![Invoice list](docs/invoices.png)
 
 ## What it does
