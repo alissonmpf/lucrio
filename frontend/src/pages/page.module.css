@@ -1,0 +1,75 @@
+/* Layout shared by the list pages: a one-line brand band (title, KPIs or
+   actions), the filter card, a toolbar and the table card. On desktop the page
+   fits the window and only the table scrolls. */
+
+.page { display: flex; flex-direction: column; gap: 12px; }
+
+/* Full-bleed band: cancels the side padding of main so it reaches both window
+   edges. */
+.hero {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px;
+  margin: 0 calc(-1 * var(--page-pad));
+  padding: 12px var(--page-pad);
+  background: var(--hero); color: var(--on-hero);
+}
+/* the cards share the title row only when all of them fit on it; otherwise they get a row of their own */
+.hero > dl { flex: 1 1 calc(var(--count) * 150px); }
+
+.titleRow { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
+.titleRow h1 { font-size: 20px; white-space: nowrap; }
+/* when the band has no KPIs, the actions go to the right edge */
+.titleRow:only-child { flex: 1; justify-content: space-between; }
+
+/* buttons on the dark band; on the light one the regular buttons already work */
+:global([data-theme="dark"]) .hero :global(.btn-ghost) { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+:global([data-theme="dark"]) .hero :global(.btn-ghost:hover) { background: rgba(255, 255, 255, 0.12); }
+:global([data-theme="dark"]) .hero :global(.btn-primary) { background: #fff; color: #0a1230; }
+:global([data-theme="dark"]) .hero :global(.btn-primary:hover) { background: #e6ecff; }
+:global([data-theme="dark"]) .hero :focus-visible { outline-color: #fff; }
+.hero :global(.btn-ghost) { background: var(--hero-card); }
+.hero :global(.btn-ghost:hover) { background: var(--surface-strong); }
+
+.filters {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 12px;
+  align-items: end; padding: 12px 14px; border-radius: var(--radius-lg);
+  background: var(--canvas); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+/* actions sit in the last column, so a wrapped row still ends at the right edge */
+.filterActions { display: flex; justify-content: flex-end; gap: 8px; grid-column-end: -1; }
+/* a short filter bar keeps its button next to the fields */
+.compact .filterActions { grid-column-end: auto; justify-content: flex-start; }
+.filterHint { grid-column: span 4 / -1; align-self: center; margin: 0; text-align: right; font-size: 13px; }
+.compact .wideField { grid-column: span 2; }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.toolbarGroup { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.tableCard { overflow: hidden; box-shadow: var(--shadow); }
+
+/* Desktop: the page takes the height left by the top nav and the table card
+   takes what the page leaves, so the table is the only thing that scrolls.
+   Short windows and phones scroll the page as usual. */
+@media (min-width: 961px) and (min-height: 600px) {
+  .page { flex: 1; min-height: 0; }
+  .tableCard { flex: 1; min-height: 160px; display: flex; flex-direction: column; }
+  .tableCard :global(.table-wrap) { flex: 1; min-height: 0; }
+}
+
+.segmented {
+  display: inline-flex; padding: 3px; gap: 2px; max-width: 100%; overflow-x: auto;
+  border-radius: 999px; background: var(--hero-chip);
+}
+.segmented button {
+  height: 30px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: transparent; font: 600 13px var(--font); color: var(--on-hero-muted); cursor: pointer;
+}
+.segmented button:hover { color: var(--on-hero); }
+.segmented button[aria-pressed="true"] { background: var(--hero-pressed); color: var(--hero-pressed-text); box-shadow: var(--shadow); }
+
+@media (max-width: 640px) {
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filterActions, .compact .filterActions, .wideField, .filterHint { grid-column: 1 / -1; }
+  .filterHint { text-align: left; }
+  .filterActions :global(.btn) { flex: 1; }
+  .hero > dl { flex-basis: 100%; }
+}

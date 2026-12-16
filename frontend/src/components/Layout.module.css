@@ -1,0 +1,61 @@
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+.header {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 28px;
+  height: 56px; flex: none; padding: 0 var(--page-pad);
+  background: var(--nav-bg); border-bottom: 1px solid var(--line);
+}
+
+.brand { display: flex; border-radius: var(--radius-sm); text-decoration: none; }
+
+.nav { display: flex; gap: 4px; flex: 1; min-width: 0; }
+.navLink {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 999px;
+  color: var(--body); font-weight: 500; text-decoration: none; white-space: nowrap;
+  transition: background-color 0.15s;
+}
+.navLink:hover { background: var(--surface-strong); color: var(--ink); }
+.active, .active:hover { background: var(--blue-soft); color: var(--blue-text); font-weight: 600; }
+
+.account { display: flex; align-items: center; gap: 10px; }
+.avatar {
+  display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%;
+  background: var(--blue); color: #fff; font-weight: 600;
+}
+.userText { display: flex; flex-direction: column; line-height: 1.25; font-size: 13px; }
+.userText span { color: var(--muted); font-size: 12px; }
+.iconButton {
+  display: grid; place-items: center; width: 36px; height: 36px; flex: none;
+  border: 0; border-radius: 50%; background: none; color: var(--body); cursor: pointer;
+}
+.iconButton:hover { background: var(--surface-strong); color: var(--ink); }
+
+/* no top padding: each page starts with its brand band right under the nav */
+.main { flex: 1; width: 100%; padding: 0 var(--page-pad) 16px; }
+
+/* desktop: the app is exactly the window's height; pages decide what scrolls */
+@media (min-width: 961px) and (min-height: 600px) {
+  .shell { height: 100dvh; }
+  .main { min-height: 0; display: flex; flex-direction: column; }
+}
+
+@media (max-width: 900px) {
+  .userText {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+
+/* phones: logo and account on the first row, the links scroll on the second */
+@media (max-width: 700px) {
+  .header { height: auto; flex-wrap: wrap; gap: 6px 12px; padding: 10px var(--page-pad) 8px; }
+  .account { margin-left: auto; gap: 4px; }
+  .nav { order: 3; flex-basis: 100%; overflow-x: auto; }
+}
+
+/* narrow phones: text-only links so all three fit */
+@media (max-width: 420px) {
+  .navLink { padding: 8px 12px; }
+  .navLink svg { display: none; }
+}

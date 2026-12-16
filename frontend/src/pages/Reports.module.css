@@ -1,0 +1,5 @@
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.box { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.box :global(.kv) { display: flex; flex-direction: column; gap: 4px; }
+.row { display: flex; justify-content: space-between; gap: 12px; }
+.total { display: flex; justify-content: space-between; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); font-weight: 600; }

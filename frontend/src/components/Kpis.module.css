@@ -1,0 +1,41 @@
+.kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+  margin: 0;
+}
+.kpi {
+  padding: 14px 18px; border-radius: var(--radius-md);
+  background: var(--canvas); border: 1px solid var(--line);
+}
+.kpi dt { font-size: 12px; font-weight: 600; color: var(--muted); }
+.kpi dd { margin: 2px 0 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+.up { background: var(--up-soft); border-color: transparent; }
+.up dd { color: var(--up); }
+.down { background: var(--down-soft); border-color: transparent; }
+.down dd { color: var(--down); }
+
+.compact { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.compact .kpi { padding: 8px 12px; }
+.compact .kpi dd { font-size: 16px; }
+
+/* on the brand band at the top of a page */
+.onBrand { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.onBrand .kpi { background: var(--hero-card); border-color: var(--hero-card-line); box-shadow: var(--shadow); container-type: inline-size; }
+.onBrand dt { color: var(--on-hero-muted); }
+/* sized by the card, not the window: "R$ 3.582.917,87" fits whatever the column count */
+.onBrand .kpi dd { color: var(--on-hero); font-size: clamp(14px, 11cqi, 22px); white-space: nowrap; }
+.onBrand .up dd { color: var(--on-hero-up); }
+.onBrand .down dd { color: var(--on-hero-down); }
+.onBrand .up { box-shadow: inset 3px 0 0 var(--on-hero-up), var(--shadow); }
+.onBrand .down { box-shadow: inset 3px 0 0 var(--on-hero-down), var(--shadow); }
+
+@media (max-width: 960px) and (min-width: 641px) {
+  .onBrand { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi { padding: 10px 14px; }
+  .kpi dd { font-size: 16px; }
+  .onBrand { grid-template-columns: 1fr 1fr; }
+}
