@@ -2,7 +2,12 @@
 // file, so `node tools/x.js` works from any folder.
 const path = require("path");
 const crypto = require("crypto");
-require("dotenv").config({ path: path.join(__dirname, ".env") });
+// .env is optional: without it the defaults below apply.
+try {
+  process.loadEnvFile(path.join(__dirname, ".env"));
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
 
 let jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret) {

@@ -8,22 +8,6 @@ const zlib = require("zlib");
 
 // Zip
 
-// zlib.crc32 only exists from Node 22 on, so the table is built here.
-let crcTable = null;
-function crc32(buffer) {
-  if (!crcTable) {
-    crcTable = new Int32Array(256);
-    for (let i = 0; i < 256; i++) {
-      let c = i;
-      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-      crcTable[i] = c;
-    }
-  }
-  let crc = -1;
-  for (let i = 0; i < buffer.length; i++) crc = (crc >>> 8) ^ crcTable[(crc ^ buffer[i]) & 0xff];
-  return (crc ^ -1) >>> 0;
-}
-
 // Date and time in the MS-DOS format used by ZIP headers.
 function dosDateTime(d) {
   return {
@@ -45,7 +29,7 @@ function zip(files) {
     const useDeflate = deflated.length < data.length;
     const body = useDeflate ? deflated : data;
     const nameBuffer = Buffer.from(name, "utf8");
-    const crc = crc32(data);
+    const crc = zlib.crc32(data);
 
     const header = Buffer.alloc(30);
     header.writeUInt32LE(0x04034b50, 0);

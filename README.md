@@ -40,7 +40,7 @@ from a fixed seed; none of it is real.
 
 ## Run it
 
-Requires Node 18.18 or newer and [pnpm](https://pnpm.io).
+Requires Node 26 or newer and [pnpm](https://pnpm.io).
 
 ```bash
 cd backend
@@ -103,7 +103,7 @@ frontend/
 i18n/pt-BR.json     Portuguese for every English text, shared by both sides
 ```
 
-The backend depends on Express, cors, dotenv and jsonwebtoken. The frontend uses React, React Router
+The backend depends on Express, cors and jsonwebtoken. The frontend uses React, React Router
 and Vite, with no UI kit: native `<dialog>` and date inputs, CSS modules and a small set of design
 tokens.
 
