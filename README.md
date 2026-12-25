@@ -1,5 +1,7 @@
 # Lucrio
 
+[![tests](https://github.com/alissonmpf/lucrio/actions/workflows/tests.yml/badge.svg)](https://github.com/alissonmpf/lucrio/actions/workflows/tests.yml)
+
 Lucrio shows the profit margin of every sales invoice after cost of goods, logistics, commissions,
 financing, taxes and sales deductions. Analysts can drill into an invoice, record audited
 adjustments, maintain unit costs by effective period and export reports to Excel.
